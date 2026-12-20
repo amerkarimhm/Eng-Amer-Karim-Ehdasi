@@ -90,9 +90,9 @@ a:hover{text-decoration:underline}
 .ed-out{display:grid;gap:12px}
 .ed-eq{background:linear-gradient(180deg,#fffdf8,#fbf7ee);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 .ed-eq .cap{color:var(--muted);font-size:.8rem;letter-spacing:1px}
-.ed-eq .line{font-size:clamp(1.15rem,3.4vw,1.55rem);font-weight:700;color:var(--red);text-align:right;margin-top:2px;font-variant-numeric:tabular-nums}
-.ed-eq .gen{color:var(--blue);font-size:.95rem;text-align:right;margin-top:2px}
-.ed-eq .gcap{color:var(--muted);font-size:.78rem}
+.ed-eq .line{font-size:clamp(1.15rem,3.4vw,1.55rem);font-weight:700;color:var(--red);text-align:right;margin-top:2px;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;overflow-x:auto}
+.ed-eq .gen{color:var(--blue);font-size:1rem;text-align:right;margin-top:6px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.ed-eq .gcap{color:var(--muted);font-size:.78rem;display:block;margin-top:6px}
 .ed-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .ed-stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .ed-stat small{display:block;color:var(--muted);font-size:.76rem}
@@ -214,8 +214,9 @@ a:hover{text-decoration:underline}
       <div class="ed-out" aria-live="polite">
         <div class="ed-eq">
           <div class="cap" id="ed-cap">معادلة الخط</div>
-          <div class="line" id="ed-eq">—</div>
-          <div class="gen"><span class="gcap">الصورة العامة:</span> <span id="ed-gen">—</span></div>
+          <div class="line" id="ed-eq" dir="ltr">—</div>
+          <div class="gcap">الصورة العامة</div>
+          <div class="gen" id="ed-gen" dir="ltr">—</div>
         </div>
         <div class="ed-stats">
           <div class="ed-stat"><small>المسافة</small><b id="ed-dist">—</b></div>
@@ -223,7 +224,7 @@ a:hover{text-decoration:underline}
           <div class="ed-stat"><small>الميل</small><b id="ed-slope">—</b></div>
           <div class="ed-stat"><small>الزاوية مع الأفقي</small><b id="ed-ang">—</b></div>
           <div class="ed-stat"><small>التقاطع مع ص</small><b id="ed-b">—</b></div>
-          <div class="ed-stat"><small>Δس · Δص</small><b id="ed-delta">—</b></div>
+          <div class="ed-stat"><small>Δx · Δy</small><b id="ed-delta">—</b></div>
         </div>
         <div class="ed-plot" id="ed-plotwrap">
           <svg id="ed-plot" viewBox="0 0 420 300" role="img" aria-label="رسم بياني للنقطتين والخط"></svg>
@@ -496,17 +497,17 @@ a:hover{text-decoration:underline}
     $("ed-delta").textContent = trim(r.dx) + " · " + trim(r.dy);
 
     var steps = [];
-    steps.push(step("فرق الإحداثيات: " + m("Δس = " + trim(r.dx) + "، Δص = " + trim(r.dy))));
+    steps.push(step("فرق الإحداثيات: " + m("Δx = " + trim(r.dx) + " , Δy = " + trim(r.dy))));
     steps.push(step("المسافة: " + m("√((" + trim(r.dx) + ")² + (" + trim(r.dy) + ")²) = " + trim(r.dist))));
-    steps.push(step("المنتصف: " + m("((" + trim(r.x1) + "+" + trim(r.x2) + ")÷2، (" + trim(r.y1) + "+" + trim(r.y2) + ")÷2) = (" + trim(r.mx) + "، " + trim(r.my) + ")")));
+    steps.push(step("نقطة المنتصف: " + m("((" + trim(r.x1) + " + " + trim(r.x2) + ") ÷ 2 , (" + trim(r.y1) + " + " + trim(r.y2) + ") ÷ 2) = (" + trim(r.mx) + " , " + trim(r.my) + ")")));
     if(r.vertical){
-      steps.push(step("الميل: " + m("Δس = 0 ⟹ الميل غير معرّف والخط رأسي")));
+      steps.push(step("الميل: " + m("Δx = 0") + " يعني الميل غير معرّف والخط رأسي."));
     } else {
       steps.push(step("الميل: " + m(trim(r.dy) + " ÷ " + trim(r.dx) + " = " + trim(r.slope))));
-      steps.push(step("التقاطع مع ص: " + m("ص₁ − m·س₁ = " + trim(r.y1) + " − (" + trim(r.slope) + ")(" + trim(r.x1) + ") = " + trim(r.b))));
+      steps.push(step("التقاطع مع المحور ص: " + m(trim(r.y1) + " − (" + trim(r.slope) + ") × " + trim(r.x1) + " = " + trim(r.b))));
     }
     steps.push(step("الزاوية مع الأفقي: " + m("arctan(" + (r.vertical ? "∞" : trim(r.slope)) + ") = " + trim(r.angle) + "°")));
-    steps.push(step("المعادلة: " + m(eqSlopeIntercept(r)) + " ، وبالصورة العامة " + m(eqGeneral(r))));
+    steps.push(step("المعادلة: " + m(eqSlopeIntercept(r)) + " والصورة العامة: " + m(eqGeneral(r))));
     $("ed-steps").innerHTML = steps.join("");
 
     plot(r);
